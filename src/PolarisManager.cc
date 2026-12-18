@@ -440,6 +440,11 @@ int Manager::deregister_service(const std::string& service_namespace,
 											   this->deregister_cb);
 	if (!service_token.empty())
 		task->set_service_token(service_token);
+	if (!this->platform_id.empty() && !this->platform_token.empty())
+	{
+		task->set_platform_id(platform_id);
+		task->set_platform_token(platform_token);
+	}
 
 	struct deregister_context *ctx = new deregister_context();
 	ctx->instance_name = std::move(inst);

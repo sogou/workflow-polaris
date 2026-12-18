@@ -351,8 +351,6 @@ void PolarisTask::healthcheck_cluster_http_callback(WFHttpTask *task) {
             t->finish = true;
         } else {
             *t->cluster.get_status() |= CLUSTER_STATE_HEALTHCHECK;
-            std::string servicekey = t->config.get_healthcheck_namespace() +
-                                     "." + t->config.get_healthcheck_name();
         }
     } else {
         t->state = task->get_state();
@@ -374,8 +372,6 @@ void PolarisTask::discover_cluster_http_callback(WFHttpTask *task) {
             t->finish = true;
         } else {
             *t->cluster.get_status() |= CLUSTER_STATE_DISCOVER;
-            std::string servicekey = t->config.get_discover_namespace() +
-                                     "." + t->config.get_discover_name();
         }
     } else {
         t->state = task->get_state();
@@ -416,9 +412,8 @@ void PolarisTask::route_http_callback(WFHttpTask *task) {
     PolarisTask *t = (PolarisTask *)task->user_data;
     if (task->get_state() == WFT_STATE_SUCCESS) {
         protocol::HttpResponse *resp = task->get_resp();
-        std::string revision; //todo: unsued var revision
         std::string body = protocol::HttpUtil::decode_chunked_body(resp);
-        int error = t->parse_route_response(body, revision);
+        int error = t->parse_route_response(body);
         if (error) {
             t->state = POLARIS_STATE_ERROR;
             t->error = error;
@@ -567,7 +562,7 @@ int PolarisTask::parse_instances_response(const std::string &body, std::string &
     return 0;
 }
 
-int PolarisTask::parse_route_response(const std::string &body, std::string &revision) {
+int PolarisTask::parse_route_response(const std::string &body) {
     json j = json::parse(body, nullptr, false);
     if (j.is_discarded()) {
         return POLARIS_ERR_SERVER_PARSE;
@@ -577,9 +572,6 @@ int PolarisTask::parse_route_response(const std::string &body, std::string &revi
         return code;
     }
     this->route_res = body;
-    if (j.find("routing") != j.end() && j.at("routing").find("revision") != j.at("routing").end()) {
-        revision = j.at("routing").at("revision").get<std::string>();
-    }
     return 0;
 }
 
