@@ -103,7 +103,7 @@ class PolarisTask : public WFGenericTask {
 
     bool parse_cluster_response(const std::string &body);
     int parse_instances_response(const std::string &body, std::string &revision);
-    int parse_route_response(const std::string &body, std::string &revision);
+    int parse_route_response(const std::string &body);
     int parse_register_response(const std::string &body);
     int parse_ratelimit_response(const std::string &body, std::string &revision);
     int parse_circuitbreaker_response(const std::string &body, std::string &revision);
